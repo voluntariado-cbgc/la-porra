@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Porra</title>
+<meta name="description" content="La porra de la peña del Granca">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#012D56">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La Porra">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#012D56;overflow:hidden}
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+  iframe{display:block;border:0;width:100%;height:100%}
+  #splash{position:fixed;inset:0;background:#012D56;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font:800 italic 30px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#FFC629;transition:opacity .35s;z-index:2}
+  #splash img{width:120px;height:120px;border-radius:26px;animation:b 1.2s ease-in-out infinite}
+  #splash small{font:600 15px system-ui,sans-serif;font-style:normal;color:#9FB4CC}
+  #splash.off{opacity:0;pointer-events:none}
+  @keyframes b{50%{transform:translateY(-8px)}}
+  @media (prefers-reduced-motion:reduce){#splash img{animation:none}}
+</style>
+</head>
+<body>
+<div id="splash" role="status">
+  <img src="corona.png" alt="">
+  <div>La Porra</div>
+  <small id="msg">Cargando…</small>
+</div>
+<iframe id="app" title="La Porra de la peña" allow="clipboard-write"></iframe>
+<script>
+{
+  const URL_PORRA = 'https://script.google.com/macros/s/AKfycbyDEvUSTdWxiaweh51SzbCCC5ZlnaKydS3fIcfKjwFHUd98bc4adVndQAy3h4YmOTGF/exec';
+  const K = 'porra_t';
+  let t = ''; try { t = localStorage.getItem(K) || ''; } catch (e) {}
+  const f = document.getElementById('app');
+  f.src = URL_PORRA + '?amigos' + (t ? '&t=' + encodeURIComponent(t) : '');
+  // La página de la porra avisa cuando alguien entra o sale: guardamos la sesión aquí,
+  // porque dentro del iframe el móvil (sobre todo iPhone) la olvida.
+  addEventListener('message', e => {
+    if (!/(\.googleusercontent\.com|script\.google\.com)$/.test(new URL(e.origin).hostname)) return;
+    if (!e.data || typeof e.data.porra_token !== 'string') return;
+    try { e.data.porra_token ? localStorage.setItem(K, e.data.porra_token) : localStorage.removeItem(K); } catch (er) {}
+  });
+  const s = document.getElementById('splash');
+  const hide = () => s.classList.add('off');
+  f.addEventListener('load', () => setTimeout(hide, 300));
+  setTimeout(() => { if (!s.classList.contains('off')) document.getElementById('msg').textContent = 'Un momento, la conexión va lenta…'; }, 8000);
+  setTimeout(hide, 20000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
